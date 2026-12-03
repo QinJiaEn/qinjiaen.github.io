@@ -6,7 +6,7 @@
   <link href="https://qinjiaen.github.io/atom.xml" rel="self"/>
   
   <link href="https://qinjiaen.github.io/"/>
-  <updated>2026-06-10T10:32:43.697Z</updated>
+  <updated>2026-12-03T03:48:52.360Z</updated>
   <id>https://qinjiaen.github.io/</id>
   
   <author>
@@ -15,6 +15,40 @@
   </author>
   
   <generator uri="https://hexo.io/">Hexo</generator>
+  
+  <entry>
+    <title>2026 年 10–11 月需求笔记：从域名切换、服务迁移到 32B 模型微调</title>
+    <link href="https://qinjiaen.github.io/posts/dcaedb4a/"/>
+    <id>https://qinjiaen.github.io/posts/dcaedb4a/</id>
+    <published>2026-12-02T16:00:00.000Z</published>
+    <updated>2026-12-03T03:48:52.360Z</updated>
+    
+    
+      
+      
+        
+        
+    <summary type="html">&lt;blockquote&gt;
+&lt;p&gt;说明：本文已对客户名称、内网 IP、真实域名做脱敏处理（统一写成 &lt;code&gt;v1.example.com&lt;/code&gt;、&lt;code&gt;10.10.10.10&lt;/code&gt;</summary>
+        
+      
+    
+    
+    
+    <category term="工作记录" scheme="https://qinjiaen.github.io/categories/%E5%B7%A5%E4%BD%9C%E8%AE%B0%E5%BD%95/"/>
+    
+    
+    <category term="运维" scheme="https://qinjiaen.github.io/tags/%E8%BF%90%E7%BB%B4/"/>
+    
+    <category term="微服务" scheme="https://qinjiaen.github.io/tags/%E5%BE%AE%E6%9C%8D%E5%8A%A1/"/>
+    
+    <category term="大模型" scheme="https://qinjiaen.github.io/tags/%E5%A4%A7%E6%A8%A1%E5%9E%8B/"/>
+    
+    <category term="微调" scheme="https://qinjiaen.github.io/tags/%E5%BE%AE%E8%B0%83/"/>
+    
+    <category term="OCR" scheme="https://qinjiaen.github.io/tags/OCR/"/>
+    
+  </entry>
   
   <entry>
     <title>大文件 Excel 解析内存飙升(OOM)排查与极限调优纪实</title>
@@ -434,29 +468,6 @@
     
     
     <category term="注解" scheme="https://qinjiaen.github.io/tags/%E6%B3%A8%E8%A7%A3/"/>
-    
-  </entry>
-  
-  <entry>
-    <title>web总结</title>
-    <link href="https://qinjiaen.github.io/posts/8ffbbb9f/"/>
-    <id>https://qinjiaen.github.io/posts/8ffbbb9f/</id>
-    <published>2022-05-12T08:32:18.000Z</published>
-    <updated>2026-07-01T10:05:41.279Z</updated>
-    
-    
-      
-      
-        
-        
-    <summary type="html">&lt;h1 id=&quot;Day01-HTML-amp-CSS-amp-JS&quot;&gt;&lt;a href=&quot;#Day01-HTML-amp-CSS-amp-JS&quot; class=&quot;headerlink&quot; title=&quot;Day01 - HTML&amp;amp;CSS&amp;amp;JS&quot;&gt;&lt;/a&gt;Day01 -</summary>
-        
-      
-    
-    
-    
-    
-    <category term="web" scheme="https://qinjiaen.github.io/tags/web/"/>
     
   </entry>
   

@@ -1,0 +1,439 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026 年 10–11 月需求笔记：从域名切换、服务迁移到 32B 模型微调 | Mr.Q</title><meta name="keywords" content="运维,微服务,大模型,微调,OCR"><meta name="author" content="Mr.Q"><meta name="copyright" content="Mr.Q"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="说明：本文已对客户名称、内网 IP、真实域名做脱敏处理（统一写成 v1.example.com、10.10.10.10 这类占位），技术细节保留原样。  这两个月基本是三件事并行：把基础设施重做一遍（域名、迁移、多实例、重装恢复），把模型这条线从 SFT 推到 RL 和 32B 微调，外加一个 OCR 的技术选型。按时间记一下，方便以后回看当时的判断依据。    日期 主题 关键词    09-">
+<meta property="og:type" content="article">
+<meta property="og:title" content="2026 年 10–11 月需求笔记：从域名切换、服务迁移到 32B 模型微调">
+<meta property="og:url" content="https://qinjiaen.github.io/posts/dcaedb4a/index.html">
+<meta property="og:site_name" content="Mr.Q">
+<meta property="og:description" content="说明：本文已对客户名称、内网 IP、真实域名做脱敏处理（统一写成 v1.example.com、10.10.10.10 这类占位），技术细节保留原样。  这两个月基本是三件事并行：把基础设施重做一遍（域名、迁移、多实例、重装恢复），把模型这条线从 SFT 推到 RL 和 32B 微调，外加一个 OCR 的技术选型。按时间记一下，方便以后回看当时的判断依据。    日期 主题 关键词    09-">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://cdn.jsdelivr.net/gh/jerryc127/CDN@latest/cover/default_bg.png">
+<meta property="article:published_time" content="2026-12-02T16:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-03T03:48:52.360Z">
+<meta property="article:author" content="Mr.Q">
+<meta property="article:tag" content="运维">
+<meta property="article:tag" content="微服务">
+<meta property="article:tag" content="大模型">
+<meta property="article:tag" content="微调">
+<meta property="article:tag" content="OCR">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://cdn.jsdelivr.net/gh/jerryc127/CDN@latest/cover/default_bg.png"><link rel="shortcut icon" href="/images/favicon.ico"><link rel="canonical" href="https://qinjiaen.github.io/posts/dcaedb4a/"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//www.google-analytics.com" crossorigin=""/><link rel="preconnect" href="//hm.baidu.com"/><link rel="preconnect" href="//www.clarity.ms"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free/css/all.min.css" media="print" onload="this.media='all'"><script>var _hmt = _hmt || [];
+(function() {
+  var hm = document.createElement("script");
+  hm.src = "https://hm.baidu.com/hm.js?1eef215a82c1ac65643b2f28468a92ab";
+  var s = document.getElementsByTagName("script")[0]; 
+  s.parentNode.insertBefore(hm, s);
+})();
+</script><script async="async" src="https://www.googletagmanager.com/gtag/js?id=G-NDJCWM8G60"></script><script>window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-NDJCWM8G60');
+</script><script>(function(c,l,a,r,i,t,y){
+    c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+    t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+    y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+})(window, document, "clarity", "script", "ab6du0wgum");</script><script>const GLOBAL_CONFIG = { 
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: undefined,
+  noticeOutdate: undefined,
+  highlight: {"plugin":"highlighjs","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false},
+  copy: {
+    success: '复制成功',
+    error: '复制错误',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  date_suffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'fancybox',
+  Snackbar: undefined,
+  source: {
+    jQuery: 'https://cdn.jsdelivr.net/npm/jquery@latest/dist/jquery.min.js',
+    justifiedGallery: {
+      js: 'https://cdn.jsdelivr.net/npm/justifiedGallery/dist/js/jquery.justifiedGallery.min.js',
+      css: 'https://cdn.jsdelivr.net/npm/justifiedGallery/dist/css/justifiedGallery.min.css'
+    },
+    fancybox: {
+      js: 'https://cdn.jsdelivr.net/npm/@fancyapps/fancybox@latest/dist/jquery.fancybox.min.js',
+      css: 'https://cdn.jsdelivr.net/npm/@fancyapps/fancybox@latest/dist/jquery.fancybox.min.css'
+    }
+  },
+  isPhotoFigcaption: false,
+  islazyload: false,
+  isanchor: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '2026 年 10–11 月需求笔记：从域名切换、服务迁移到 32B 模型微调',
+  isPost: true,
+  isHome: false,
+  isHighlightShrink: false,
+  isToc: true,
+  postUpdate: '2026-12-03 11:48:52'
+}</script><noscript><style type="text/css">
+  #nav {
+    opacity: 1
+  }
+  .justified-gallery img {
+    opacity: 1
+  }
+
+  #recent-posts time,
+  #post-meta time {
+    display: inline !important
+  }
+</style></noscript><script>(win=>{
+    win.saveToLocal = {
+      set: function setWithExpiry(key, value, ttl) {
+        if (ttl === 0) return
+        const now = new Date()
+        const expiryDay = ttl * 86400000
+        const item = {
+          value: value,
+          expiry: now.getTime() + expiryDay,
+        }
+        localStorage.setItem(key, JSON.stringify(item))
+      },
+
+      get: function getWithExpiry(key) {
+        const itemStr = localStorage.getItem(key)
+
+        if (!itemStr) {
+          return undefined
+        }
+        const item = JSON.parse(itemStr)
+        const now = new Date()
+
+        if (now.getTime() > item.expiry) {
+          localStorage.removeItem(key)
+          return undefined
+        }
+        return item.value
+      }
+    }
+  
+    win.getScript = url => new Promise((resolve, reject) => {
+      const script = document.createElement('script')
+      script.src = url
+      script.async = true
+      script.onerror = reject
+      script.onload = script.onreadystatechange = function() {
+        const loadState = this.readyState
+        if (loadState && loadState !== 'loaded' && loadState !== 'complete') return
+        script.onload = script.onreadystatechange = null
+        resolve()
+      }
+      document.head.appendChild(script)
+    })
+  
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        if (asideStatus === 'hide') {
+          document.documentElement.classList.add('hide-aside')
+        } else {
+          document.documentElement.classList.remove('hide-aside')
+        }
+      }
+    
+    const detectApple = () => {
+      if (GLOBAL_CONFIG_SITE.isHome && /iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)){
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+    })(window)</script><link rel="stylesheet" href="https://npm.elemecdn.com/aplayer/dist/APlayer.min.css"><meta name="generator" content="Hexo 5.4.2"><link rel="alternate" href="/atom.xml" title="Mr.Q" type="application/atom+xml">
+</head><body><div id="loading-box"><div class="loading-left-bg"></div><div class="loading-right-bg"></div><div class="spinner-box"><div class="configure-border-1"><div class="configure-core"></div></div><div class="configure-border-2"><div class="configure-core"></div></div><div class="loading-word">加载中...</div></div></div><div id="web_bg"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img is-center"><img src="/images/1.jpg" onerror="onerror=null;src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data"><div class="data-item is-center"><div class="data-item-link"><a href="/archives/"><div class="headline">文章</div><div class="length-num">22</div></a></div></div><div class="data-item is-center"><div class="data-item-link"><a href="/tags/"><div class="headline">标签</div><div class="length-num">16</div></a></div></div><div class="data-item is-center"><div class="data-item-link"><a href="/categories/"><div class="headline">分类</div><div class="length-num">3</div></a></div></div></div><hr/><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 时间轴</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/messageboard/"><i class="fa-fw fas fa-comment-dots"></i><span> 留言板</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg" id="page-header" style="background-image: url('https://cdn.jsdelivr.net/gh/jerryc127/CDN@latest/cover/default_bg.png')"><nav id="nav"><span id="blog_name"><a id="site-name" href="/">Mr.Q</a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 时间轴</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/messageboard/"><i class="fa-fw fas fa-comment-dots"></i><span> 留言板</span></a></div></div><div id="toggle-menu"><a class="site-page"><i class="fas fa-bars fa-fw"></i></a></div></div></nav><div id="post-info"><h1 class="post-title">2026 年 10–11 月需求笔记：从域名切换、服务迁移到 32B 模型微调</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-12-02T16:00:00.000Z" title="发表于 2026-12-03 00:00:00">2026-12-03</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-03T03:48:52.360Z" title="更新于 2026-12-03 11:48:52">2026-12-03</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E5%B7%A5%E4%BD%9C%E8%AE%B0%E5%BD%95/">工作记录</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title="2026 年 10–11 月需求笔记：从域名切换、服务迁移到 32B 模型微调"><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">阅读量:</span><span id="busuanzi_value_page_pv"></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="post-content" id="article-container"><blockquote>
+<p>说明：本文已对客户名称、内网 IP、真实域名做脱敏处理（统一写成 <code>v1.example.com</code>、<code>10.10.10.10</code> 这类占位），技术细节保留原样。</p>
+</blockquote>
+<p>这两个月基本是三件事并行：<strong>把基础设施重做一遍</strong>（域名、迁移、多实例、重装恢复），<strong>把模型这条线从 SFT 推到 RL 和 32B 微调</strong>，外加一个 OCR 的技术选型。按时间记一下，方便以后回看当时的判断依据。</p>
+<table>
+<thead>
+<tr>
+<th>日期</th>
+<th>主题</th>
+<th>关键词</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>09-28</td>
+<td>强化学习可行性评估</td>
+<td>RLVR、奖励函数、pass@k</td>
+</tr>
+<tr>
+<td>10-10</td>
+<td>双域名更替</td>
+<td>nginx、server_name 分流</td>
+</tr>
+<tr>
+<td>10-20</td>
+<td>发票 OCR 方案</td>
+<td>PDF 文本层、OFD、RapidOCR</td>
+</tr>
+<tr>
+<td>11-02</td>
+<td>202 → 246 整体迁移</td>
+<td>策略路由、DNAT、割接</td>
+</tr>
+<tr>
+<td>11-05</td>
+<td>微服务多实例改造</td>
+<td>Nacos、replicas、压测</td>
+</tr>
+<tr>
+<td>11-09</td>
+<td>202 重装后恢复</td>
+<td>网卡改名、数据盘重挂</td>
+</tr>
+<tr>
+<td>11-10</td>
+<td>32B 垂直微调方案</td>
+<td>Chat Template、LoRA、ZeRO-3</td>
+</tr>
+<tr>
+<td>11-12</td>
+<td>原始精度微调的数据集工程</td>
+<td>标签口径、CoT、数据体检</td>
+</tr>
+<tr>
+<td>11-25</td>
+<td>模型推理速度实测</td>
+<td>data parallel、边际递减</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="2026-09-28-·-强化学习可行性评估"><a href="#2026-09-28-·-强化学习可行性评估" class="headerlink" title="2026-09-28 · 强化学习可行性评估"></a>2026-09-28 · 强化学习可行性评估</h2><p><strong>需求</strong>：SFT 已经做了两版，但换一份新凭证给模型，结论还是不对，只是格式变好看了。想搞清楚——<strong>再上一轮 RL，到底能不能改结论，还是只能改格式</strong>。</p>
+<p><strong>先给结论</strong>：能改结论，而且这个任务属于最适合 RL 的那一类。判断依据四条全中：</p>
+<ul>
+<li>输出是固定 JSON，字段固定 → 可以机器判分</li>
+<li>答案空间有限（9 张附表、51 个行项目写法已唯一）→ 不是开放生成</li>
+<li>标注平台里专家复核过标准答案，逐条可追 → 奖励信号可信</li>
+<li>起点模型已经 SFT 过两版，会这个任务 → 不至于零基础瞎采样</li>
+</ul>
+<p>这就是教科书式的 <strong>RLVR（可验证奖励强化学习）</strong>，不需要训奖励模型，也不需要人工偏好标注。</p>
+<p><strong>最关键的一条工程建议</strong>：把「开放问答」改成「选择题」。模型输出里的 <code>adjustment_item</code> 必须逐字命中 51 个官方写法之一，只要允许自由发挥，奖励函数就永远在惩罚”意思对但字不对”的答案。成本几乎为零，但决定 RL 的成败。</p>
+<p><strong>奖励函数怎么设计的</strong>（这是 RL 里唯一没有标准答案的部分，代码 <code>tax_reward.py</code> 已实测通过）：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">得分 = 输出纪律分 + 结构合规分 + 判定正确分 + 引用合法分 + 表选择分 + 行项目分 − 各种惩罚</span><br></pre></td></tr></table></figure>
+
+<p>满分 1.0，分层给分而不是全有全无；行项目逐字正确权重最高（0.30），另外专门惩罚三类作弊行为：编表号、编分录 id、广撒网式全报。整体配比是**格式 25%、结论 75%**——如果跑完发现只涨了格式分，说明奖励函数写错了。</p>
+<p><strong>RL 的硬边界</strong>：如果同一道题让模型采样 8 次，正确结论一次都没出现过，那 RL 也救不了。这个可以先量：<code>measure_pass_at_k.py</code> 跑一遍就知道该不该训。<strong>先量再花钱</strong>，比训完发现白跑强。</p>
+<p><strong>落地节奏</strong>压成四步：零成本验证基线（半天，不训练）→ 7B&#x2F;8B 走通整条流水线 → 32B 正式训练 → 影子模式灰度。</p>
+<p>产出：6 篇从零讲起的文档 + 一套可运行代码（奖励函数、GRPO 训练、数据集构建、pass@k 测量）。</p>
+<hr>
+<h2 id="2026-10-10-·-双域名更替"><a href="#2026-10-10-·-双域名更替" class="headerlink" title="2026-10-10 · 双域名更替"></a>2026-10-10 · 双域名更替</h2><p><strong>需求</strong>：把原来挂在 <code>www</code> 上的 2.0 服务挪到 <code>v1.example.com</code>，<code>www</code> 让给 AI 服务。不能停服。</p>
+<p><strong>做法</strong>：</p>
+<ol>
+<li>先把四个域名（<code>v1</code> &#x2F; <code>ai</code> &#x2F; <code>www</code> &#x2F; 裸域）的解析和证书理清，单独给 <code>v1</code> 申请 SSL。</li>
+<li>改造 nginx 统一网关，原来只认一个 <code>server_name</code>，现在要做<strong>双域名动态兼容</strong>——同一份 <code>gateway.conf</code> 里 <code>www</code> 和裸域平起平坐，靠 <code>server_name</code> 分流，不写死任何一个。</li>
+<li>80 端口统一做<strong>原样强转</strong>：用户从哪个域名进来，就跳哪个域名的 https，不能一律跳到 <code>www</code>。</li>
+<li>内测通道单独开一个 443 server 块（<code>ai.example.com</code> → 新版 v3 系统）。</li>
+</ol>
+<p><strong>踩到的坑</strong>（值得记一下）：</p>
+<ul>
+<li>配置里 <code>$</code> 要转义，复制粘贴到 Markdown 里双重转义过一遍，直接丢服务器会 502，得回滚验证。</li>
+<li>静态资源走 POST 会 405，得用 <code>error_page 405 =200 $uri</code> 兜住。</li>
+<li><code>alias</code> + <code>try_files</code> 组合做 SPA 的 index 兜底时，精准匹配 <code>location = /xxx/index.html</code> 要写完整路径，否则文件找不到但也不报错。</li>
+<li>上线切换靠注释：新旧两套 <code>location</code> 都写在文件里，上线前把注释对调一下就行，比改配置安全。</li>
+</ul>
+<p>产出：一份 929 行的 Step 文档，新旧配置逐段对照，切换时照着做就行。</p>
+<hr>
+<h2 id="2026-10-20-·-发票-OCR：先解析，再-OCR"><a href="#2026-10-20-·-发票-OCR：先解析，再-OCR" class="headerlink" title="2026-10-20 · 发票 OCR：先解析，再 OCR"></a>2026-10-20 · 发票 OCR：先解析，再 OCR</h2><p><strong>需求</strong>：代账系统里上传发票，要能自动识别并回显到进项&#x2F;销项发票表。</p>
+<p><strong>结论有点反直觉</strong>：<strong>不要一上来就上 OCR</strong>。代账场景 90% 的发票是电子发票（PDF&#x2F;OFD），PDF 里本身带文字层，用 PDFBox 直接抽文本——准确率接近 100%、毫秒级、零成本，比任何 OCR 都强。只有拍照件、截图、扫描件才真的需要 OCR。</p>
+<p>所以做成三层金字塔，三层输出<strong>同一个标准 JSON</strong>，前端只认这个 JSON，不关心底层走哪条路：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">③ 图片   → OCR（RapidOCR）→ 文本框 → 规则解析      拍照/截图/扫描件</span><br><span class="line">② OFD    → ofdrw 转 PDF/图片 → 走 ① 或 ③            全电发票 OFD 版式</span><br><span class="line">① PDF    → PDFBox 抽文本 → 规则解析                  电子发票主体，主力路径</span><br></pre></td></tr></table></figure>
+
+<p><strong>现状盘点这块花的时间比写代码多</strong>，但值得——发现能复用的东西很多：进项&#x2F;销项两张发票表字段本来就全、Excel 批量导入里已有”发票号查重””购方税号必须等于客户税号”的校验逻辑、<code>pom.xml</code> 里 PDFBox 早就引进来了。真正要新写的只有”文件 → JSON”这一层。</p>
+<p><strong>OCR 那层怎么落地</strong>：Python 起一个极简 FastAPI 服务（约 300 行），收图片&#x2F;PDF 返回文字，Java 侧用 RestTemplate POST 过来就行，附了 <code>OcrClient.java</code> 示例。模型是 rapidocr-mobile，约 16MB，<strong>内网机器没外网的话，得先在有网机器上跑一次把模型缓存拷过去</strong>——这个坑第一次部署必踩。</p>
+<p>工作量估：能演示的 MVP 约 5 人天，完整版 12～15 人天。</p>
+<hr>
+<h2 id="2026-11-02-·-整体服务迁移：202-→-246"><a href="#2026-11-02-·-整体服务迁移：202-→-246" class="headerlink" title="2026-11-02 · 整体服务迁移：202 → 246"></a>2026-11-02 · 整体服务迁移：202 → 246</h2><p><strong>背景</strong>：202 要拆机升级，但线上业务不能停，公网入口必须一起搬走。</p>
+<p><strong>先勘察，别急着动手</strong>。写了套采集脚本，把 202 和 246 各打了 20 项系统报告（系统&#x2F;磁盘&#x2F;网络&#x2F;防火墙&#x2F;docker&#x2F;compose&#x2F;nacos&#x2F;systemd&#x2F;nginx&#x2F;PG&#x2F;其他DB&#x2F;jenkins&#x2F;python&#x2F;模型&#x2F;cron&#x2F;包&#x2F;日志&#x2F;应用&#x2F;PHP），结论：</p>
+<ul>
+<li>202 根本不是”应用服务器”，是<strong>AI 训练推理 + 业务平台的混合大机器</strong>：768 线程、503G 内存、3.5T 数据盘、多卡。</li>
+<li>上面跑了 11 类东西：nginx（4 域名）、10 个 <code>tax-*</code> 微服务、Nacos、PostgreSQL、MinIO、Redis、两个老单体 jar、前端、PHP 官网、Python 文件转化、年报模型 + vLLM。</li>
+<li>要搬的数据约 <strong>200G</strong>，其中模型占 108G。</li>
+<li>246 磁盘够（7T 盘剩 4.8T），但<strong>内存只有 125G，是 202 的四分之一</strong>——这是后面所有取舍的根源。</li>
+<li>246 上有 <strong>6 处端口冲突</strong>：80 &#x2F; 85 &#x2F; 18080 &#x2F; 8848 &#x2F; 9000 &#x2F; 5432，起服务前必须逐个清场。</li>
+</ul>
+<p><strong>最要命的不是数据，是回包路径</strong>。202 上有一条策略路由：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">ip rule add from 10.10.10.10 lookup 100</span><br><span class="line">ip route add default via 10.10.10.1 table 100</span><br></pre></td></tr></table></figure>
+
+<p>因为对端防火墙是<strong>纯 DNAT 不做 SNAT</strong>，客户端真实 IP 被保留下来，所以回包必须从同一条专网口出去，否则公网访问全断。这条路由必须在 246 上 1:1 复制。</p>
+<p><strong>割接方案选了最土但最稳的</strong>：拔专网线插到 246，让 246 直接接管 <code>10.10.10.10</code> 这个 IP。这样防火墙零改动、DNS 零改动、证书零改动，出问题插回去就回滚了。</p>
+<p><strong>执行顺序比命令本身更重要</strong>：DB → Redis → Nacos（配置从 PG 读，必须等 PG 就绪）→ MinIO → 微服务 → 老单体 → Python 文件转化 → vLLM → PHP → <strong>nginx 最后起</strong>。反了就会出现”服务都起来了但网关 502”。</p>
+<p>验证分两层：先在 246 上用 <code>Host</code> 头打自己（不碰公网，202 照常服务），再到办公网改 hosts 指过去做真实客户端验证。</p>
+<hr>
+<h2 id="2026-11-05-·-微服务多实例改造"><a href="#2026-11-05-·-微服务多实例改造" class="headerlink" title="2026-11-05 · 微服务多实例改造"></a>2026-11-05 · 微服务多实例改造</h2><p><strong>背景</strong>：官网在推广，并发会涨，单实例扛不住就会出现页面转圈、502。要提前验证多实例方案，等新 202（6U 机箱）上线时直接落地。</p>
+<p>246 当验证场，一周内要回答四个问题：compose replicas 能不能扩？多副本会不会自动注册 Nacos？网关会不会自动负载均衡？单实例到底能扛多少 QPS（决定新机器要几个副本）？</p>
+<p><strong>第一个阻塞点很蠢但很典型</strong>——<code>docker-compose.yml</code> 里每个服务都写死了 <code>container_name</code>：</p>
+<figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">tax-system:</span></span><br><span class="line">  <span class="attr">container_name:</span> <span class="string">tax-system</span>   <span class="comment"># 全局唯一，写死了就扩不了</span></span><br></pre></td></tr></table></figure>
+
+<p>一扩副本直接报 <code>container name is already in use</code>。删掉它，让 compose 自动命名成 <code>-1</code> &#x2F; <code>-2</code> 就行，副本数用 <code>.env</code> 里的 <code>XXX_REPLICAS</code> 控制。</p>
+<p><strong>风险控制</strong>比技术方案更重要，因为 246 当时就是生产环境：</p>
+<ul>
+<li>只扩纯无状态服务（<code>tax-system</code>、<code>tax-resource</code>），挂了影响小；</li>
+<li>挑晚上 21 点后或周末动；</li>
+<li>一键回滚：<code>REPLICAS=1</code> + <code>up</code> 就回去了；</li>
+<li><strong>绝对不动</strong> detect &#x2F; im &#x2F; gateway —— 这三个分别有定时任务、WebSocket 长连接、端口绑定问题，多实例会直接打架。</li>
+</ul>
+<hr>
+<h2 id="2026-11-09-·-202-重装后的恢复"><a href="#2026-11-09-·-202-重装后的恢复" class="headerlink" title="2026-11-09 · 202 重装后的恢复"></a>2026-11-09 · 202 重装后的恢复</h2><p><strong>背景</strong>：202 拆机前重装了 Ubuntu 22.04，原 LVM 系统盘被格式化，<code>/data2</code>（NVMe）数据完好保留。等于系统盘全丢、数据盘全在。</p>
+<p>硬件现状：768 逻辑核、500G 内存、<strong>8 × RTX 4090D</strong>（0&#x2F;1 号卡跑 BERT，2～7 号卡给 vLLM，每卡约 40G）。</p>
+<p><strong>最大的坑：网卡改名了。</strong></p>
+<table>
+<thead>
+<tr>
+<th>原名称</th>
+<th>重装后</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>enp17s0f0np0</code></td>
+<td><code>ens49f0np0</code></td>
+<td>专网</td>
+</tr>
+<tr>
+<td><code>enp17s0f1np1</code></td>
+<td><code>ens49f1np1</code></td>
+<td>办公网</td>
+</tr>
+</tbody></table>
+<p><code>systemd</code> 的预测命名规则变了，<strong>所有引用了老网卡名的配置、脚本、策略路由、docker network 全废</strong>，得全局搜一遍改掉。这类问题不看手册根本想不到，报错信息只会说”网络不可达”。</p>
+<p>第二个坑是数据盘要按 UUID 重新写 <code>fstab</code>（<code>/data2</code> 的 UUID 单独记下来了），不然重启后挂载顺序变化会把 docker 数据目录挂到未格式化的盘上。</p>
+<p>产出：一份《从零到业务可用》的恢复手册，按 挂盘 → 驱动&#x2F;CUDA → docker → DB&#x2F;Redis&#x2F;Nacos&#x2F;MinIO → 微服务 → 模型服务 的顺序走，每一步都有验证命令。</p>
+<hr>
+<h2 id="2026-11-10-·-DeepSeek-32B-垂直微调方案"><a href="#2026-11-10-·-DeepSeek-32B-垂直微调方案" class="headerlink" title="2026-11-10 · DeepSeek-32B 垂直微调方案"></a>2026-11-10 · DeepSeek-32B 垂直微调方案</h2><p><strong>目标</strong>：8×4090D 上用 LLaMA-Factory 对 <code>DeepSeek-R1-Distill-Qwen-32B</code> 做企业所得税 5000 表的垂直微调。第一阶段<strong>先不量化</strong>，产出 fp16 合并模型，先验证能不能跑起来、效果如何。</p>
+<p><strong>v1 方案里有两处会导致整轮训练白跑的错误</strong>，是拿到 <code>tokenizer_config.json</code> 之后才发现并修掉的：</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>v1 错在哪</th>
+<th>v2 怎么改</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><code>template: qwen</code>（ChatML）</td>
+<td>自定义 <code>deepseekr1_tax</code>，复刻 <code>&lt;｜User｜&gt;</code> &#x2F; <code>&lt;｜Assistant｜&gt;</code> + 空 think 块</td>
+</tr>
+<tr>
+<td>2</td>
+<td>设计”双档训练”（纯 JSON 档 + 思考档）</td>
+<td><strong>只训纯 JSON 档</strong>——官方模板会剥掉 <code>&lt;/think&gt;</code> 之前的全部内容，思考档根本训不进去</td>
+</tr>
+</tbody></table>
+<p>另外两处调整：采样比从 1:2.3 改成 <strong>1:1（召回优先）</strong>，主指标从 <code>need_fill</code> 准确率换成 <strong>Recall &#x2F; Fβ2</strong>（这个业务里漏报比误报贵得多）；数据量从 5000 条加到 8000 条（true&#x2F;false 各 4000）。</p>
+<p><strong>一条铁律</strong>：开训前必须先跑模板验证——确认 LLaMA-Factory 渲染出的 prompt 和服务端 <code>qwen_dp_model.py</code> 渲染的<strong>逐字节一致</strong>。这一步 10 分钟，能省 3 天返工。模板不对，训出来的模型在线上推理时输入分布都是错的。</p>
+<hr>
+<h2 id="2026-11-12-·-原始精度微调：真正花时间的是数据集"><a href="#2026-11-12-·-原始精度微调：真正花时间的是数据集" class="headerlink" title="2026-11-12 · 原始精度微调：真正花时间的是数据集"></a>2026-11-12 · 原始精度微调：真正花时间的是数据集</h2><p>模型架构和训练脚本是现成的，<strong>这个项目 80% 的时间在数据上</strong>。</p>
+<p>先做数据体检（<code>check_report.txt</code>）：0920 批正样本 38 个文件、10313 条，去重后 10301 条 usable；think 长度 mean 4249 &#x2F; p50 3831 &#x2F; p90 7314 &#x2F; p99 10434 &#x2F; max 20828。丢弃原因也统计清楚——<code>no_result</code> 10 条、<code>bad_json</code> 1 条、<code>false_跳过</code> 1 条。这种体检报告比”我感觉数据还行”有用一百倍。</p>
+<p>然后是一长串数据集构建与审计脚本，基本是”发现问题 → 写个脚本查 → 改口径 → 重建”的循环：</p>
+<ul>
+<li><code>build_v3</code> &#x2F; <code>build_v4_nocot</code> &#x2F; <code>build_v10</code>：不同口径的数据版本；</li>
+<li><code>adj_dict.py</code> &#x2F; <code>check_synonym.py</code>：行项目名称的同义词映射与校验（<strong>必须逐字命中官方写法</strong>）；</li>
+<li><code>audit_cot3</code> &#x2F; <code>audit_cot3b</code> &#x2F; <code>check_cot4_para</code>：CoT 审计，防止模型”想对了但写成错的”；</li>
+<li><code>chk_amort_label</code> &#x2F; <code>chk_pay_label</code> &#x2F; <code>check_dep.py</code>：专项标签校验，摊销、薪酬、折旧这些最容易标错的行。</li>
+</ul>
+<p><strong>最有价值的发现是标签 bug</strong>，不是模型不行：</p>
+<ul>
+<li>结转凭证被误报（模型把结转当成需要调整的业务）；</li>
+<li>借贷双报（同一笔业务在借方行和贷方行各报一次，入库后重复）。</li>
+</ul>
+<p>这两类问题改口径 + 重建数据就能解决，跟模型容量没关系。后来（11-24 交接时）口径收敛到 127 个行项目，v8c 把”结转被报”从 34 张降到 0 张；借贷双报还剩 24 处，留到 v9 修。</p>
+<p><strong>经验</strong>：效果上不去时，先怀疑标签，再怀疑数据，最后才怀疑模型。</p>
+<hr>
+<h2 id="2026-11-25-·-模型推理速度实测"><a href="#2026-11-25-·-模型推理速度实测" class="headerlink" title="2026-11-25 · 模型推理速度实测"></a>2026-11-25 · 模型推理速度实测</h2><p><strong>场景</strong>：一份序时账 2139 条分录、聚合后 468 组凭证，跑一遍纳税调整判断要多久。</p>
+<p>测法是单卡 TP&#x3D;1、多实例数据并行（每张卡一个独立 vLLM 实例，避免跨卡总线开销），并发 worker 320：</p>
+<table>
+<thead>
+<tr>
+<th>卡数</th>
+<th>GPU 实例</th>
+<th>总耗时</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>4</td>
+<td>[0,1,3,4]</td>
+<td>127.5s</td>
+</tr>
+<tr>
+<td>5</td>
+<td>—</td>
+<td>106.0s</td>
+</tr>
+<tr>
+<td>6</td>
+<td>[0,1,3,4,5,6]</td>
+<td>93.8s</td>
+</tr>
+</tbody></table>
+<p><strong>扩卡有明显边际递减</strong>：4 → 6 卡，卡多了 50%，时间只降了 26%（127.5s → 93.8s）。GPU 已经不是瓶颈了。</p>
+<p>顺便试了个反直觉的实验：把请求改成 async 之后，<strong>反而慢了</strong>（128.8s）。原因大概是批次被切得更碎，长尾请求的等待被放大——并发数不是越高越好，小批次 + 长尾会把收益吃干净。</p>
+<p><strong>结论</strong>：再堆卡不如先压批次结构（按凭证大小分桶、长尾单独走小批），以及看看 DB 回写那一段占了多少。</p>
+<p>顺手写了两个日志解析脚本（<code>_speed.py</code> &#x2F; <code>_speed2.py</code>），从日志里直接算吞吐、批次结构、尾部延迟和”单请求等效 GPU 时间”，避免每次人工数时间戳。</p>
+<hr>
+<h2 id="这两个月沉淀下来的几条"><a href="#这两个月沉淀下来的几条" class="headerlink" title="这两个月沉淀下来的几条"></a>这两个月沉淀下来的几条</h2><ol>
+<li><strong>先量再花钱</strong>。RL 之前先测 pass@k，微调之前先做数据体检，迁机器之前先跑采集脚本。90% 的”做完发现白干”都能被这一步拦住。</li>
+<li><strong>模板&#x2F;口径错了，算力全白费</strong>。Chat Template 差一个 token，训出来的模型在线上一句话都答不对；行项目名称差一个字，业务方就认为你没识别出来。</li>
+<li><strong>迁移的难点永远在网络，不在数据</strong>。200G 拷一夜就完了，一条策略路由能让公网访问全断。</li>
+<li><strong>效果不好先怀疑标签</strong>。结转误报、借贷双报，看起来像模型能力问题，实际是标注口径问题。</li>
+<li><strong>扩容量之前先找瓶颈</strong>。4 卡到 6 卡只快 26%，说明该优化的地方在编排层，不在显卡。</li>
+</ol>
+</article><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/%E8%BF%90%E7%BB%B4/">运维</a><a class="post-meta__tags" href="/tags/%E5%BE%AE%E6%9C%8D%E5%8A%A1/">微服务</a><a class="post-meta__tags" href="/tags/%E5%A4%A7%E6%A8%A1%E5%9E%8B/">大模型</a><a class="post-meta__tags" href="/tags/%E5%BE%AE%E8%B0%83/">微调</a><a class="post-meta__tags" href="/tags/OCR/">OCR</a></div><div class="post_share"></div></div><nav class="pagination-post" id="pagination"><div class="next-post pull-full"><a href="/posts/c91962c7/"><img class="next-cover" src="/posts/20260115/1.jpg" onerror="onerror=null;src='/img/404.jpg'" alt="cover of next post"><div class="pagination-info"><div class="label">下一篇</div><div class="next_info">大文件 Excel 解析内存飙升(OOM)排查与极限调优纪实</div></div></a></div></nav><hr/><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div><div id="comment-switch"><span class="first-comment">g</span><span class="switch-btn"></span><span class="second-comment">i</span></div></div><div class="comment-wrap"><div></div><div></div><div></div><div></div><div></div><div></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info"><div class="is-center"><div class="avatar-img"><img src="/images/1.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info__name">Mr.Q</div><div class="author-info__description">自学的笔记</div></div><div class="card-info-data"><div class="card-info-data-item is-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">22</div></a></div><div class="card-info-data-item is-center"><a href="/tags/"><div class="headline">标签</div><div class="length-num">16</div></a></div><div class="card-info-data-item is-center"><a href="/categories/"><div class="headline">分类</div><div class="length-num">3</div></a></div></div><div class="card-info-social-icons is-center"><a class="social-icon" href="https://github.com/qinjiaen" rel="external nofollow noreferrer" target="_blank" title="Github"><i class="fab fa-github"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn card-announcement-animation"></i><span>公告</span></div><div class="announcement_content">喜欢瞎搞的🐮🐴打工人。</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#2026-09-28-%C2%B7-%E5%BC%BA%E5%8C%96%E5%AD%A6%E4%B9%A0%E5%8F%AF%E8%A1%8C%E6%80%A7%E8%AF%84%E4%BC%B0"><span class="toc-number">1.</span> <span class="toc-text">2026-09-28 · 强化学习可行性评估</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2026-10-10-%C2%B7-%E5%8F%8C%E5%9F%9F%E5%90%8D%E6%9B%B4%E6%9B%BF"><span class="toc-number">2.</span> <span class="toc-text">2026-10-10 · 双域名更替</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2026-10-20-%C2%B7-%E5%8F%91%E7%A5%A8-OCR%EF%BC%9A%E5%85%88%E8%A7%A3%E6%9E%90%EF%BC%8C%E5%86%8D-OCR"><span class="toc-number">3.</span> <span class="toc-text">2026-10-20 · 发票 OCR：先解析，再 OCR</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2026-11-02-%C2%B7-%E6%95%B4%E4%BD%93%E6%9C%8D%E5%8A%A1%E8%BF%81%E7%A7%BB%EF%BC%9A202-%E2%86%92-246"><span class="toc-number">4.</span> <span class="toc-text">2026-11-02 · 整体服务迁移：202 → 246</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2026-11-05-%C2%B7-%E5%BE%AE%E6%9C%8D%E5%8A%A1%E5%A4%9A%E5%AE%9E%E4%BE%8B%E6%94%B9%E9%80%A0"><span class="toc-number">5.</span> <span class="toc-text">2026-11-05 · 微服务多实例改造</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2026-11-09-%C2%B7-202-%E9%87%8D%E8%A3%85%E5%90%8E%E7%9A%84%E6%81%A2%E5%A4%8D"><span class="toc-number">6.</span> <span class="toc-text">2026-11-09 · 202 重装后的恢复</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2026-11-10-%C2%B7-DeepSeek-32B-%E5%9E%82%E7%9B%B4%E5%BE%AE%E8%B0%83%E6%96%B9%E6%A1%88"><span class="toc-number">7.</span> <span class="toc-text">2026-11-10 · DeepSeek-32B 垂直微调方案</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2026-11-12-%C2%B7-%E5%8E%9F%E5%A7%8B%E7%B2%BE%E5%BA%A6%E5%BE%AE%E8%B0%83%EF%BC%9A%E7%9C%9F%E6%AD%A3%E8%8A%B1%E6%97%B6%E9%97%B4%E7%9A%84%E6%98%AF%E6%95%B0%E6%8D%AE%E9%9B%86"><span class="toc-number">8.</span> <span class="toc-text">2026-11-12 · 原始精度微调：真正花时间的是数据集</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2026-11-25-%C2%B7-%E6%A8%A1%E5%9E%8B%E6%8E%A8%E7%90%86%E9%80%9F%E5%BA%A6%E5%AE%9E%E6%B5%8B"><span class="toc-number">9.</span> <span class="toc-text">2026-11-25 · 模型推理速度实测</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BF%99%E4%B8%A4%E4%B8%AA%E6%9C%88%E6%B2%89%E6%B7%80%E4%B8%8B%E6%9D%A5%E7%9A%84%E5%87%A0%E6%9D%A1"><span class="toc-number">10.</span> <span class="toc-text">这两个月沉淀下来的几条</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/posts/dcaedb4a/" title="2026 年 10–11 月需求笔记：从域名切换、服务迁移到 32B 模型微调"><img src="https://cdn.jsdelivr.net/gh/jerryc127/CDN@latest/cover/default_bg.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="2026 年 10–11 月需求笔记：从域名切换、服务迁移到 32B 模型微调"/></a><div class="content"><a class="title" href="/posts/dcaedb4a/" title="2026 年 10–11 月需求笔记：从域名切换、服务迁移到 32B 模型微调">2026 年 10–11 月需求笔记：从域名切换、服务迁移到 32B 模型微调</a><time datetime="2026-12-02T16:00:00.000Z" title="发表于 2026-12-03 00:00:00">2026-12-03</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/c91962c7/" title="大文件 Excel 解析内存飙升(OOM)排查与极限调优纪实"><img src="/posts/20260115/1.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="大文件 Excel 解析内存飙升(OOM)排查与极限调优纪实"/></a><div class="content"><a class="title" href="/posts/c91962c7/" title="大文件 Excel 解析内存飙升(OOM)排查与极限调优纪实">大文件 Excel 解析内存飙升(OOM)排查与极限调优纪实</a><time datetime="2026-01-15T04:00:00.000Z" title="发表于 2026-01-15 12:00:00">2026-01-15</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/93136ca0/" title="nginx与frp的内网服务器实战"><img src="/posts/20251225/1.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="nginx与frp的内网服务器实战"/></a><div class="content"><a class="title" href="/posts/93136ca0/" title="nginx与frp的内网服务器实战">nginx与frp的内网服务器实战</a><time datetime="2025-12-25T04:00:00.000Z" title="发表于 2025-12-25 12:00:00">2025-12-25</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/9770d093/" title="Kafka初探"><img src="/posts/e627e35/1.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="Kafka初探"/></a><div class="content"><a class="title" href="/posts/9770d093/" title="Kafka初探">Kafka初探</a><time datetime="2025-11-18T06:31:22.000Z" title="发表于 2025-11-18 14:31:22">2025-11-18</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/345213/" title="换新笔记本了需要下载的软件"><img src="/posts/345212/4.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="换新笔记本了需要下载的软件"/></a><div class="content"><a class="title" href="/posts/345213/" title="换新笔记本了需要下载的软件">换新笔记本了需要下载的软件</a><time datetime="2025-03-12T01:24:33.000Z" title="发表于 2025-03-12 09:24:33">2025-03-12</time></div></div></div></div></div></div></main><footer id="footer"><div id="footer-wrap"><div class="framework-info"><span>框架 </span><a target="_blank" rel="noopener external nofollow noreferrer" href="https://hexo.io">Hexo</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener external nofollow noreferrer" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly</a></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside_config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><a id="to_comment" href="#post-comment" title="直达评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js"></script><script src="/js/main.js"></script><script src="https://cdn.jsdelivr.net/npm/instant.page/instantpage.min.js" type="module"></script><script>var preloader = {
+  endLoading: () => {
+    document.body.style.overflow = 'auto';
+    document.getElementById('loading-box').classList.add("loaded")
+  },
+  initLoading: () => {
+    document.body.style.overflow = '';
+    document.getElementById('loading-box').classList.remove("loaded")
+
+  }
+}
+window.addEventListener('load',preloader.endLoading())</script><div class="js-pjax"></div><script src="https://npm.elemecdn.com/aplayer/dist/APlayer.min.js"></script>
+<div id="hexo-aplayer" class="aplayer no-destroy"></div>
+
+<script>
+
+  document.addEventListener("DOMContentLoaded", function() {
+
+    const ap = new APlayer({
+
+      container: document.getElementById('hexo-aplayer'),
+
+      fixed: true,
+
+      autoplay: true,
+
+      audio: [
+
+        {
+
+          name: '清风徐来',
+
+          artist: '王菲',
+
+          url: 'https://music.163.com/song/media/outer/url?id=34341360.mp3',
+
+          cover: '/images/1.jpg'
+
+        }
+
+      ]
+
+    });
+
+  });
+
+</script>
+<script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>
